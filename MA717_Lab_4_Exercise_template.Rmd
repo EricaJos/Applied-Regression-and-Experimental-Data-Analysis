@@ -1,0 +1,171 @@
+---
+title: 'MA717: Applied Regression and Experimental Data Analysis'
+author: "R Lab4 -- Variable selection"
+date: "Exercises and templates"
+output:
+  pdf_document: default
+  word_document: default
+  html_document:
+    df_print: paged
+---
+
+  
+\textbf{Exercises} 
+
+In this exercise, a data called "Boston.csv" is used which records "medv" (median house value) for 506 homes and 12 predictors that can be used to predict "medv".The information about 12 predictors and the outcome are given as below: 
+
+1. crim --per capita crime rate by town.
+2. zn -- proportion of residential land zoned for lots over 25,000 sq.ft.
+3. indus -- proportion of non-retail business acres per town.
+4. chas -- Charles River dummy variable (= 1 if tract bounds river; 0 otherwise).
+5. nox -- nitrogen oxides concentration (parts per 10 million).
+6. rm -- average number of rooms per dwelling.
+7. age -- proportion of owner-occupied units built prior to 1940.
+8. dis -- weighted mean of distances to five Boston employment centres.
+9. rad -- index of accessibility to radial highways.
+10. tax -- full-value property-tax rate per $10,000.
+11. ptratio -- pupil-teacher ratio by town.
+12. lstat -- lower status of the population (percent).
+13. medv -- median value of owner-occupied homes in $1000s.
+
+
+Q1. Read the data "Boston.csv" into R and use "medv" as outcome and other variables as predictors perform a multiple linear regression by using lm() function. 
+
+Q2. Use regsubsets() to do model selection with exhaustive search. Plot the RSS, adjust R-squared, Cp and BIC plots. From these plot, what is the best model you decide to choose and why you make this decision? You can use which.max() to get which model gives maximum of adjust R-squared. Similar you can use which.min() to check Cp and BIC. 
+
+Q3. Look at the coefficients of the "best" model in Q2 and perform linear regression model again with those predictors identified in the "best", make a comparison with the result you get in Q1. 
+
+Q4. Use regsubsets() to do model selection with forward stepwise method. Plot the RSS, adjust R-square, Cp and BIC plots. From these plot, what is the best model you decide to choose and why you make this decision?
+
+Q5. Look at the coefficients of the best model in Q2 and perform linear regression model again, make a comparison of the result you get in Q1 and Q3. 
+
+Q6. Use regsubsets() to do model selection with backward stepwise method. Plot the RSS, adjust R-square, Cp and BIC plots. From these plot, what is the best model you decide to choose and why you make this decision?
+
+Q7. Look at the coefficients of the best model in Q2 and perform linear regression model again, make a comparison of the result you get in Q1 and Q3 and Q5. 
+
+
+\newpage
+\textbf{R markdown template} 
+
+Q1:
+```{r, eval=TRUE} 
+#set up working directory
+getwd()
+#Read the data into R
+mydata=read.csv("Boston.csv", header=TRUE)
+# use dim(), head()
+dim(mydata)
+head(mydata)
+# do a linear fitting with all predictors
+myfit.lm<-lm(medv~.,data=mydata)
+summary(myfit.lm)
+
+```
+
+
+
+
+Q2
+```{r, eval=TRUE}
+#load library(leaps)
+#install.packages("leaps")
+library(leaps)
+
+
+# Use regsubsets() to get exhaustive search, nvmax should be 12.  
+myfit.regsub<-regsubsets(medv~., data=mydata,nvmax=12)
+summary(myfit.regsub)
+
+myfit.summary<-summary(myfit.regsub)
+names(myfit.summary)
+myfit.summary$rsq
+
+# plots
+par(mfrow=c(2,2))
+# plot rss
+plot(myfit.summary$rss,xlab="Variablenumber",ylab="RSS",type="l")
+# plot adjusted R-square and maximum point
+plot(myfit.summary$adjr2,xlab="Variablenumber",ylab="AdjustR-squared",type="l")
+which.max(myfit.summary$adjr2)#adjr2isthelargestwhenvariablenumberis10.
+points(10, myfit.summary$adjr2[10], col="red", cex=2, pch=20)
+# plot cp and minimum point
+plot(myfit.summary$cp, xlab="Variable number", ylab="Cp", type="l")
+which.min(myfit.summary$cp) # cp is the smallest when variable number is 10.
+points(10, myfit.summary$cp[10], col="red", cex=2, pch=20)
+# plot BIC and minimum point
+plot(myfit.summary$bic, xlab="Variable number", ylab="BIC", type="l")
+which.min(myfit.summary$bic) # BIC is the smallest when variable number is 10.
+points(10, myfit.summary$bic[10], col="red", cex=2, pch=20)
+
+```
+
+Comments about which one is the best and why: 
+
+```{r, eval=TRUE}
+
+#check which model gives the maximum adjusted R-squared
+which.max(myfit.regsub.sum$adjr2)
+
+#check which model gives the minimum cp
+which.min(myfit.regsub.sum$cp)
+
+#check which model gives the minimum cp
+which.min(myfit.regsub.sum$bic)
+
+# check the coefficients of the "best" model 10
+coef(myfit.regsub, 10)
+
+```
+Comments about predictors after performing model selection with the case when linear regression model with full predictors: 
+
+
+Q3
+```{r, eval=TRUE}
+# use lm() and summary() to do linear regression model 
+#     with predictors that identified by the best model. 
+
+myfit.lm.best=lm(medv~.-age-indus, data=mydata)
+summary(myfit.lm.best)
+```
+Comments on the comparison of result in Q3 with results of Q:. 
+
+
+Q4-Q7: 
+```{r, eval=TRUE}
+# forward selection and plots, identify which is the best model by using 
+#    which.max for adjr2, which.min for cp or bic.  
+myfit.fwd<-regsubsets(medv~., data=mydata, nvmax=12, method="forward")
+myfit.fwd.sum<-summary(myfit.fwd)
+par(mfrow=c(2,2))
+plot(myfit.fwd.sum$rss)
+plot(myfit.fwd.sum$adjr2)
+plot(myfit.fwd.sum$cp)
+plot(myfit.fwd.sum$bic)
+
+
+which.max(myfit.fwd.sum$adjr2)#10
+which.min(myfit.fwd.sum$cp)#10
+which.min(myfit.fwd.sum$bic)#10
+
+# backward selection and plots, identify which is the best model by using 
+#    which.max for adjr2, which.min for cp or bic.  
+myfit.bwd<-regsubsets(medv~., data=mydata, nvmax=19, method="backward")
+myfit.bwd.sum<-summary(myfit.bwd)
+
+par(mfrow=c(2,2))
+plot(myfit.bwd.sum$rss)
+plot(myfit.bwd.sum$adjr2)
+plot(myfit.bwd.sum$cp)
+plot(myfit.bwd.sum$bic)
+
+which.max(myfit.bwd.sum$adjr2)#10
+which.min(myfit.bwd.sum$cp)
+which.min(myfit.bwd.sum$bic)#
+
+#Look at the predictors that selected by different methods (exhaustive, forward, backward)
+coef(myfit.regsub, 6)
+coef(myfit.fwd, 6)
+coef(myfit.bwd, 6)
+```
+Comments on results of forward/backward selection and how they are compared with exhaustive search: 
+
