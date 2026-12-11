@@ -14,15 +14,16 @@ output:
 
 1.1. Read "College.csv" file into R with following command and use dim() and head() to check if you read the data correct. You should report the number of observations and the number of variables. **(5 $\%$)**
 
+
 ```{r, eval=TRUE}
 mydata<-read.csv("College.csv", header=T, stringsAsFactors=TRUE)
-'number of rows,colums respectively:'; dim(mydata)
+dim(mydata) #number of rows, columns respectively
 head(mydata)
-
 ```
+- number of observations (rows): 775
+- number of variables (columns): 17
 
-
-
+-------------------------------------------------------------------------------------------------
 1.2. Use your registration number as random seed, generate a random subset of College data with sample size 700, name this new data as mynewdata. Use summary() to output the summarized information about mynewdata. Please report the number of private and public university and the number of Elite university and non-Elite university in this new data. **(12 $\%$)** 
 
 ```{r, eval=TRUE}
@@ -34,43 +35,68 @@ mynewdata = mydata[index,]
 summary(mynewdata)
 
 ```
+- number of private uni : 504
+- number of public uni : 196
+- number of private & public uni : 700 (unsure of which the question is asking for) ?????????????
+- number of elite uni : 65
+- number of non-elite uni: 635
 
 
-
+-----------------------------------------------------------------------------------------
 1.3. Use mynewdata, plot histogram plots of four variables "Outstate", "Room.Board", "Books" and "Personal". Give each plot a suitable title and label for x axis and y axis. **(8$\%$)**
 
 ```{r, eval=TRUE}
 
-par (mfrow = c(2,2))
-hist(mynewdata$Outstate, freq=F, main="Histogram", xlab="Outstate", ylab="density")
-hist(mynewdata$Room.Board, freq=F, main="Histogram", xlab="Room.Board", ylab="density")
-hist(mynewdata$Books, freq=F, main="Histogram", xlab="Books", ylab="density")
-hist(mynewdata$Personal, freq=F, main="Histogram", xlab="Personal", ylab="density")
+par (mfrow = c(1,1))
+hist(mynewdata$Outstate, main="Histogram of out-of-state tuition rates across US colleges ", xlab="number of out-of-state tuition charged per student (dollars)", ylab="number of colleges") # Out-of-state tuition (dollars).
+
+hist(mynewdata$Room.Board, main="Histogram of room and board costs across US colleges", xlab="amount of room and board costs charged per student (dollars)", ylab="number of colleges")
+
+hist(mynewdata$Books, main="Histogram of book costs across US colleges", xlab="cost of books per student (dollars)", ylab="number of colleges")
+
+hist(mynewdata$Personal, main="Histogram of estimated personal spending across US colleges", xlab="estimated cost of personal spending per student  (dollars) ", ylab="number of colleges")
 
 ```
-
-
 
 
 \textbf{Task 2: Linear regression (45$\%$)}
 
 2.1. Use mynewdata, do a linear regression fitting when outcome is "Grad.Rate" and predictors are "Private" and "Elite". Show the R output and report what you have learned from this output (you need to discuss significance, adjusted R-squared and p-value of F-statistics). **(6$\%$)**. 
 
+significance, adjusted R-squared and p-value of F-statistics
+
 ```{r, eval=TRUE}
 
-myfit.simple1<-lm(Grad.Rate~Private+Elite, data=mynewdata)
-summary(myfit.simple1)
+myfit.multi1<-lm(Grad.Rate~Private+Elite, data=mynewdata)
+summary(myfit.multi1)
 
 ```
+- Hypothesis test to determine if there is association between (A) a university being private and (B) its graduation rate percentage:
+H0 : β1 = 0 (there is no association between A and B)
+H1 : β1 ≠ 0 (there is association between A and B)
+the p-value : 'Pr(>|t|)' < 2e-16 => p < 0.05 => reject H0, so the predictor of 'going to a Private university' is significant.
 
+- Hypothesis test to determine if there is a correlation between (C) a university being elite and (B) its graduation rate percentage:
+H0 : β2 = 0 (there is no association between C and B)
+H1 : β2 ≠ 0 (there is association between C and B)
+the p-value : 'Pr(>|t|)' < 2e-16 => p < 0.05 => reject H0, so the predictor of 'going to an Elite university' is significant.
 
+- Hypothesis test to determine if there is association between (A & C) a university being both private and elite and (B) its graduation rate percentage:
+H0 : β1 = ... = βp = 0 (there is no association between (A & C) and B)
+H1 : βj ≠ 0 , j = 1,...,p (there is association between (A & C) and B)
+The F-test statistic is 89.4 and the probability if this being the case (the p-value) is < 2.2e-16
+=> p <0.05 => reject H0, so the predictor of both 'going to a Private and Elite university' is significant.
+
+- the R² of the model is 0.2042, this  means that it explains about 20 percent of the overall variation of the graduation rate.
+
+-------------------------------------------------------------------------------------------------
 2.2. Use the linear regression fitting result in 2.1, calculate the confidence intervals for the coefficients. Also give the prediction interval of "Grad.Rate" for a new data with Private="Yes" and Elite="No". **(4$\%$)**
 
 ```{r, eval=TRUE}
 
-confint(myfit.simple1)
+confint(myfit.multi1)
 
-predict(myfit.simple1 , newdata = data.frame(Private="Yes" , Elite="No"), interval="prediction")
+predict(myfit.multi1 , newdata = data.frame(Private="Yes" , Elite="No"), interval="prediction")
 
 ```
 
@@ -78,35 +104,114 @@ predict(myfit.simple1 , newdata = data.frame(Private="Yes" , Elite="No"), interv
 
 ```{r, eval=TRUE}
 
-myfit.simple2<-lm(Grad.Rate~. , data=mynewdata)
-#summary(myfit.simple2)
+myfit.multi2<-lm(Grad.Rate~. , data=mynewdata)
+summary(myfit.multi2)
 
-anova(myfit.simple1, myfit.simple2)
+anova(myfit.multi1, myfit.multi2)
 
 
 ```
+- Hypothesis tests to determine if there is association between (A) variable j and (B) its graduation rate percentage:
+H0 : βj = 0 (there is no association between A and B)
+H1 : βj ≠ 0 (there is association between A and B)
 
+at the 0.05 significance level(p<0.05),the only variables where the p-value was significant enough to reject H0 and suggest an association was when:
 
+j = number of applications received, 
+p = 0.000912 => positive association
 
+j = room and board costs, 
+p = 0.010786 => positive association
+
+j = estimated personal spending, 
+p = 0.007020 => negative association
+
+j = percent of faculty with Ph.D. students, 
+p = 0.008536 => positive association
+
+j =  percent alumni who donate, 
+p = 2.72e-08 => positive association
+
+j =  instructional expenditure per student (dollars), 
+p = 0.005764 => negative association
+
+j = elite university (y/n), 
+p = 0.021509 => positive association
+
+in summary the strongest association with the graduation rate was the percentage of alumni students who donate to the university, this make sense as donations suggest both satisfaction and success of prior students.
+Overall the variables suggest that university's prestige, education level of the faculty and expensive accommodation all have an association with a higher graduation rate.
+Whereas variables such as a students estimated personal spending, and the universities instructional expenditure per student both have an association with a lower graduation rate, which is un expected, so may be caused by collinearity.
+Whether a university is private is no longer a significant predictor for the graduation rate.
+
+- Hypothesis test to determine if there is association between (C) all the given variables and (B) its graduation rate percentage:
+H0 : β1 = ... = βp = 0 (there is no association between (C) and (B)
+H1 : βj ≠ 0 , j = 1,...,p (there is association between (C) and (B)
+The F-test statistic is 34.22 on the 16 variables with a p-value of < 2.2e-16 
+=> p <0.05 => reject H0, so at least one predictor is significant.
+
+- the adjusted R² of the model is now  0.432, this  means that it explains about 43 percent of the overall variation of the graduation rate, up from just 20 percent for the first model built of just 2 variables.
+
+the Anova table shows that the RSS drops from 191,733 for the old model to 112,793 for the new model, f = 21.168, p<2.2e-16<0.05 so the new model is significantly better. which supports my conclusion from the adjusted R².
+
+-------------------------------------------------------------
 2.4. Use the diagnostic plots to look at the fitting of multiple linear regression in 2.3. Please comment what you have seen from those plots. **(7\%)** 
 
 ```{r, eval=TRUE}
-plot(myfit.simple2)
+plot(myfit.multi2)
 
 ```
+Residuals vs Fitted:
+red line slopes down slightly
+some values above 100 - not possible
 
+Q-Q Residuals:
+mostly straight but curves in opposite directions at either end in a cubic graph pattern,  this would suggest a pattern that is unaccounted for within the model.
+
+Scale-Location:
+
+ very scattered, shallow peak about 60-70, slightly sharper slope down to 100
+
+Residuals vs Leverage:
+
+
+very clustered to beginning
 
 
 
 2.5. Use mynewdata, do a variable selection to choose the best model. You should use plots to justify how do you choose your best model. Use the selected predictors of your best model with outcome "Grad.Rate", do a linear regression fitting and plot the diagnostic plots for this fitting. You can use either exhaustive, or forward, or backward selection method. **(14\%)**
 
 ```{r, eval=TRUE}
-#library(leaps)
-?regsubsets
+install.packages('leaps')
+library(leaps)
 
 myfit.regsub<-regsubsets(Grad.Rate~., data=mynewdata, nvmax=16)
-
 summary(myfit.regsub)
+
+plot(myfit.summary$rss,xlab="Variablenumber",ylab="RSS",type="l")
+plot(myfit.summary$adjr2,xlab="Variablenumber",ylab="AdjustR-squared",type="l")
+which.max(myfit.summary$adjr2)#adjr2isthelargestwhenvariablenumberis11.
+points(11, myfit.summary$adjr2[11], col="red", cex=2, pch=20)
+# plot cp and minimum point
+plot(myfit.summary$cp, xlab="Variable number", ylab="Cp", type="l")
+which.min(myfit.summary$cp) # cp is the smallest when variable number is 10.
+points(10, myfit.summary$cp[10], col="red", cex=2, pch=20)
+# plot BIC and minimum point
+plot(myfit.summary$bic, xlab="Variable number", ylab="BIC", type="l")
+which.min(myfit.summary$bic) # BIC is the smallest when variable number is 6.
+points(6, myfit.summary$bic[6], col="red", cex=2, pch=20)
+
+# forward selection and plots
+myfit.fwd<-regsubsets(Grad.Rate~., data=mydata, nvmax=19, method="forward")
+myfit.fwd.sum<-summary(myfit.fwd)
+# plot RSS, adjust R-squared, cp, BIC plots.
+par(mfrow=c(2,2))
+plot(myfit.fwd.sum$rss)
+plot(myfit.fwd.sum$adjr2)
+plot(myfit.fwd.sum$cp)
+plot(myfit.fwd.sum$bic)
+which.max(myfit.fwd.sum$adjr2)
+which.min(myfit.fwd.sum$cp)
+which.min(myfit.fwd.sum$bic)
 
 ```
 
@@ -122,5 +227,5 @@ Use mynewdata, discuss and perform any step(s) that you think that can improve t
 
 ```
 
-
+extension of 2.3
 
